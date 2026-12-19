@@ -1,0 +1,12 @@
+{
+  "data_path": ".\\condition+based+maintenance+of+naval+propulsion+plants\\UCI CBM Dataset\\data.txt",
+  "features_path": "data/Features.txt",
+  "output_dir": "outputs",
+  "expected_rows": 11934,
+  "expected_cols": 18,
+  "max_unique_for_constant": 1,
+  "constant_tol": 1e-9,
+  "load_col": "lp",
+  "wear_col": "kMc",
+  "plot_cols": ["GTT", "T48", "P48", "mf", "GGn", "TIC"]
+}
