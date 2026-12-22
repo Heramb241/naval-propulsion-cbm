@@ -1,11 +1,14 @@
 # Condition-Based Maintenance of a Naval Propulsion Plant
-Predict how worn the gas turbine and its compressor are from 16 sensor channels of a frigate propulsion plant, test it honestly on wear states the model has never seen, and show the result in a dashboard a maintenance team could read.
-
-# Reference
-A. Coraddu, L. Oneto, A. Ghio, S. Savio, D. Anguita, and M. Figari. "Condition Based Maintenance of Naval Propulsion Plants," UCI Machine Learning Repository, 2014. [Online]. Available: https://doi.org/10.24432/C5K31K.
+This project predicts how worn the compressor and the gas turbine of a frigate propulsion plant are, using simulated sensor data. The models are tested on wear states they have never seen, including the most worn ones. A Streamlit dashboard shows the predictions next to the true wear and the sensor curves.
 
 # Setup
-The data is simulated, not from a real ship. It is not in this repository. Download the zip from https://archive.ics.uci.edu/dataset/316 (CC BY 4.0) and put `data.txt` and `Features.txt` in a `data` folder in the repository root. Copy `config.example.json` to `config.json`, then:
+Needs Python 3.11 or newer.
+
+1. Clone the repository and open a terminal in its folder.
+2. Download the dataset zip from https://archive.ics.uci.edu/dataset/316. It is not included here.
+3. Copy `data.txt` and `Features.txt` from the zip into a folder named `data` in the repository root.
+4. Copy `config.example.json` to `config.json`.
+5. Run:
 
 ```
 pip install -r requirements-dev.txt
@@ -15,6 +18,14 @@ python src/train.py
 python src/evaluate.py
 streamlit run app.py
 ```
+
+Tests that need the dataset or the trained models are skipped until those exist, so run `pytest` again after training to run all of them.
+
+# Data
+11,934 rows with 16 input channels and 2 targets: the decay coefficients of the compressor (kMc, 0.95 to 1.0) and the turbine (kMt, 0.975 to 1.0), where 1.0 is as new. There are no missing values.
+
+- **Dropped columns:** T1 (compressor inlet temperature, always 288) and P1 (compressor inlet pressure, always 0.998). A constant column carries no information.
+- **Load dominates:** lever position explains 97 to 100% of the variance of every channel. Wear only shifts the signals a little.
 
 # Splits
 A wear state is one pair of compressor (kMc) and turbine (kMt) decay coefficients. Each of the 1,326 wear states appears at 9 lever positions.
@@ -59,3 +70,14 @@ Cross-validation MAE on the training wear states (the test states are not used h
 `streamlit run app.py` shows one test wear state at a chosen lever position: the predicted and true decay of the compressor and the turbine, a warning line, and the sensor curves next to those of the plant as new. It loads the saved models and does no training, so run `train.py` first.
 
 The warning lines (kMc 0.96 and kMt 0.98, the worst fifth of each simulated wear range) are my own assumption, not a maintenance standard.
+
+# Limits
+- The data comes from a simulator, not from a real ship. Real data would add noise, sensor drift, missing values and few failures.
+- It covers one plant type, at 9 fixed lever positions.
+- Predictions for wear beyond the training range are not reliable, see the most worn split.
+- The warning lines are an assumption.
+
+# Attribution
+Dataset, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+A. Coraddu, L. Oneto, A. Ghio, S. Savio, D. Anguita, and M. Figari. "Condition Based Maintenance of Naval Propulsion Plants," UCI Machine Learning Repository, 2014. [Online]. Available: https://doi.org/10.24432/C5K31K.
