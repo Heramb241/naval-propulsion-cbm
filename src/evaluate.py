@@ -18,7 +18,7 @@ from sklearn.metrics import mean_absolute_error, r2_score
 from config import SRC, Config
 from load import load_clean
 from split import TARGETS, group_split, random_split, worn_split
-from train import MODELS
+from train import MODELS, best_model, load_searches
 
 RESULTS = SRC.parent / "results"
 SPLITS = {"group": group_split, "random": random_split, "most_worn": worn_split}
@@ -72,11 +72,7 @@ def plot_predicted_vs_true(predictions: dict[str, tuple[str, pd.DataFrame]], out
 if __name__ == "__main__":
     config = Config.from_json()
     df = load_clean(config)
-    searches = {
-        (name, target): joblib.load(config.output_dir / "models" / f"{name}_{target}.joblib")
-        for name in MODELS
-        for target in TARGETS
-    }
+    searches = load_searches(config)
 
     jobs = [(split, name, target) for split in SPLITS for name in MODELS for target in TARGETS]
     predictions = dict(zip(jobs, joblib.Parallel(n_jobs=-1)(
@@ -100,8 +96,7 @@ if __name__ == "__main__":
     metrics.to_csv(RESULTS / "metrics.csv", index=False)
     print(metrics.to_string(index=False))
 
-    # The best model is chosen by cross-validation, not by its test score.
-    best = {t: max(MODELS, key=lambda name: searches[name, t].best_score_) for t in TARGETS}
+    best = {t: best_model(searches, t) for t in TARGETS}
     plot_predicted_vs_true(
         {t: (best[t], predictions["group", best[t], t]) for t in TARGETS},
         RESULTS / "plots" / "predicted_vs_true.png",

@@ -42,6 +42,18 @@ def fit_model(name: str, train: pd.DataFrame, target: str) -> GridSearchCV:
     )
 
 
+
+def load_searches(config: Config) -> dict[tuple[str, str], GridSearchCV]:
+    """Saved models, keyed by (model name, target)."""
+    folder = config.output_dir / "models"
+    return {(n, t): joblib.load(folder / f"{n}_{t}.joblib") for n in MODELS for t in TARGETS}
+
+
+def best_model(searches: dict[tuple[str, str], GridSearchCV], target: str) -> str:
+    """Name of the best model by cross-validation, not by its test score."""
+    return max(MODELS, key=lambda name: searches[name, target].best_score_)
+
+
 if __name__ == "__main__":
     config = Config.from_json()
     train, _ = group_split(load_clean(config))

@@ -13,6 +13,7 @@ pytest
 python src/pipeline.py
 python src/train.py
 python src/evaluate.py
+streamlit run app.py
 ```
 
 # Splits
@@ -53,3 +54,8 @@ Cross-validation MAE on the training wear states (the test states are not used h
 - **Random vs. group:** the scores are almost the same, although the random split shares 1,135 wear states between train and test. A likely reason is that the wear states lie on a fine grid, so a held-out state still has close neighbours in the training data.
 - **Most worn:** the errors rise clearly, for the random forest from 0.00048 to 0.00676 on kMc. A random forest cannot predict below the lowest kMc it was trained on. R² for kMc is negative partly because the held-out values cover a very narrow range, so MAE is the better number to compare.
 - The model settings were tuned on the group split and reused for the other two, so the most worn result is not completely independent of the tuning.
+
+# Dashboard
+`streamlit run app.py` shows one test wear state at a chosen lever position: the predicted and true decay of the compressor and the turbine, a warning line, and the sensor curves next to those of the plant as new. It loads the saved models and does no training, so run `train.py` first.
+
+The warning lines (kMc 0.96 and kMt 0.98, the worst fifth of each simulated wear range) are my own assumption, not a maintenance standard.
