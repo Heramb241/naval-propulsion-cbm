@@ -13,6 +13,7 @@ pytest
 cd src
 python pipeline.py
 python compare_splits.py
+python train.py
 ```
 
 # Splits
@@ -34,3 +35,14 @@ Test results with untuned models, from `compare_splits.py`:
 | Most worn | 0 | Random forest | 0.00630 | -5.539 | 0.00262 | 0.567 |
 
 The random and group splits score almost the same here. A likely reason is that the wear states lie on a fine grid, so a held-out state still has close neighbours in the training data. The errors rise clearly on the most worn states. R² for kMc is negative there partly because the held-out kMc values cover a very narrow range, so MAE is the better number to compare.
+
+# Models
+`train.py` trains one model per target on the training side of the group split: linear regression as the baseline (scaled inside a pipeline), random forest and gradient boosting. The two tree models are tuned with a small grid and 3-fold `GroupKFold`, so no wear state is shared between folds. Models are saved to `src/outputs/models/`. Training takes about a minute.
+
+Cross-validation MAE on the training wear states (the test states are not used here):
+
+| Model | kMc | kMt |
+|---|---|---|
+| Linear regression | 0.00457 | 0.00170 |
+| Random forest | 0.00056 | 0.00042 |
+| Gradient boosting | 0.00081 | 0.00055 |

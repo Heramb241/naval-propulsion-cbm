@@ -18,6 +18,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from config import Config
+from profiling import check_shape, drop_columns, find_constant_columns
+
 logger = logging.getLogger(__name__)
 
 _LINE_RE = re.compile(r"^\s*(\d+)\s*-\s*(.+?)\s*$")
@@ -100,3 +103,11 @@ def load_dataset(data_path: str | Path, specs: list[FeatureSpec]) -> pd.DataFram
     df.columns = [s.name for s in specs]
     logger.info("Loaded %s with shape %s", data_path, df.shape)
     return df
+
+
+def load_clean(config: Config) -> pd.DataFrame:
+    """Load the data, check its shape and drop constant columns."""
+    df = load_dataset(config.data_path, read_feature_specs(config.features_path))
+    check_shape(df, config.expected_rows, config.expected_cols)
+    constant = find_constant_columns(df, config.max_unique_for_constant, config.constant_tol)
+    return drop_columns(df, [c.name for c in constant])

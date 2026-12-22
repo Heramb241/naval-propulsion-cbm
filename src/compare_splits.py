@@ -7,16 +7,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from config import Config
-from load import load_dataset, read_feature_specs
-from profiling import check_shape, drop_columns, find_constant_columns
+from load import load_clean
 from split import TARGETS, group_split, random_split, wear_state_ids, worn_split
 
 if __name__ == "__main__":
-    config = Config.from_json("../config.json")
-    df = load_dataset(config.data_path, read_feature_specs(config.features_path))
-    check_shape(df, config.expected_rows, config.expected_cols)
-    constant = find_constant_columns(df, config.max_unique_for_constant, config.constant_tol)
-    df = drop_columns(df, [c.name for c in constant])
+    df = load_clean(Config.from_json("../config.json"))
     features = [c for c in df.columns if c not in TARGETS]
     ids = wear_state_ids(df)
 
