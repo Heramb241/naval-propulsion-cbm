@@ -1,6 +1,6 @@
 """Tune and train each model on the group split, one model per target.
 
-Writes outputs/models/<model>_<target>.joblib. The test wear states stay unused here.
+Writes the fitted grid searches to outputs/models/<model>_<target>.joblib. The test wear states stay unused here.
 """
 
 from __future__ import annotations
@@ -51,5 +51,5 @@ if __name__ == "__main__":
     for name in MODELS:
         for target in TARGETS:
             search = fit_model(name, train, target)
-            joblib.dump(search.best_estimator_, out / f"{name}_{target}.joblib")
+            joblib.dump(search, out / f"{name}_{target}.joblib")
             print(f"{name} {target}: CV MAE {-search.best_score_:.5f} {search.best_params_}", flush=True)
