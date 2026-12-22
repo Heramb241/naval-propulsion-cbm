@@ -1,7 +1,7 @@
 {
-  "data_path": ".\\condition+based+maintenance+of+naval+propulsion+plants\\UCI CBM Dataset\\data.txt",
-  "features_path": "data/Features.txt",
-  "output_dir": "outputs",
+  "data_path": "../data/data.txt",
+  "features_path": "../data/Features.txt",
+  "output_dir": "./outputs",
   "expected_rows": 11934,
   "expected_cols": 18,
   "max_unique_for_constant": 1,

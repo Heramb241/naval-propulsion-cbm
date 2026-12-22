@@ -3,3 +3,34 @@ Predict how worn the gas turbine and its compressor are from 16 sensor channels 
 
 # Reference
 A. Coraddu, L. Oneto, A. Ghio, S. Savio, D. Anguita, and M. Figari. "Condition Based Maintenance of Naval Propulsion Plants," UCI Machine Learning Repository, 2014. [Online]. Available: https://doi.org/10.24432/C5K31K.
+
+# Setup
+The data is simulated, not from a real ship. It is not in this repository. Download the zip from https://archive.ics.uci.edu/dataset/316 (CC BY 4.0) and put `data.txt` and `Features.txt` in a `data` folder in the repository root. Copy `config.example.json` to `config.json`, then:
+
+```
+pip install -r requirements-dev.txt
+pytest
+cd src
+python pipeline.py
+python compare_splits.py
+```
+
+# Splits
+A wear state is one pair of compressor (kMc) and turbine (kMt) decay coefficients. Each of the 1,326 wear states appears at 9 lever positions.
+
+- **Group (main split):** 20% of the wear states are held out, with all 9 rows of a state on the same side.
+- **Most worn:** all states with kMc below 0.96 are held out, to test outside the training range.
+- **Random:** 20% of the rows are held out at random. It leaks wear states into the test set and is only here for comparison.
+
+Test results with untuned models, from `compare_splits.py`:
+
+| Split | Shared wear states | Model | kMc MAE | kMc R² | kMt MAE | kMt R² |
+|---|---|---|---|---|---|---|
+| Random | 1135 | Linear regression | 0.00453 | 0.841 | 0.00167 | 0.912 |
+| Random | 1135 | Random forest | 0.00049 | 0.996 | 0.00031 | 0.993 |
+| Group | 0 | Linear regression | 0.00462 | 0.839 | 0.00164 | 0.913 |
+| Group | 0 | Random forest | 0.00050 | 0.994 | 0.00031 | 0.993 |
+| Most worn | 0 | Linear regression | 0.00758 | -8.913 | 0.00202 | 0.878 |
+| Most worn | 0 | Random forest | 0.00630 | -5.539 | 0.00262 | 0.567 |
+
+The random and group splits score almost the same here. A likely reason is that the wear states lie on a fine grid, so a held-out state still has close neighbours in the training data. The errors rise clearly on the most worn states. R² for kMc is negative there partly because the held-out kMc values cover a very narrow range, so MAE is the better number to compare.
