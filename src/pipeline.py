@@ -19,9 +19,10 @@ from pathlib import Path
 
 import pandas as pd
 
+import plotting
+import profiling
 from config import Config
 from load import FeatureSpec, load_dataset, read_feature_specs
-from src import plotting, profiling
 
 logger = logging.getLogger(__name__)
 

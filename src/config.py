@@ -1,6 +1,7 @@
 import json
-from dataclasses import field, asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+
 
 @dataclass
 class Config:
