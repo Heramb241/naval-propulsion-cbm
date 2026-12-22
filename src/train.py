@@ -43,7 +43,7 @@ def fit_model(name: str, train: pd.DataFrame, target: str) -> GridSearchCV:
 
 
 if __name__ == "__main__":
-    config = Config.from_json("../config.json")
+    config = Config.from_json()
     train, _ = group_split(load_clean(config))
     out = config.output_dir / "models"
     out.mkdir(parents=True, exist_ok=True)

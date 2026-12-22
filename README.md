@@ -10,10 +10,9 @@ The data is simulated, not from a real ship. It is not in this repository. Downl
 ```
 pip install -r requirements-dev.txt
 pytest
-cd src
-python pipeline.py
-python compare_splits.py
-python train.py
+python src/pipeline.py
+python src/compare_splits.py
+python src/train.py
 ```
 
 # Splits

@@ -148,6 +148,10 @@ class EDAPipeline:
 
 
 if __name__ == "__main__":
-    config = Config.from_json("../config.json")
-    edapipeline = EDAPipeline(config=config)
-    edapipeline.run()
+    result = EDAPipeline(Config.from_json()).run()
+    print(result.profile.to_string())
+    print("\nDropped columns:")
+    for column in result.dropped:
+        print(f"  {column.name}: {column.reason}")
+    print(f"\nClean table: {result.clean.shape[0]} rows x {result.clean.shape[1]} columns")
+    print(result.clean.head().to_string())

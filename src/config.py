@@ -2,6 +2,9 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+SRC = Path(__file__).resolve().parent
+CONFIG_PATH = SRC.parent / "config.json"
+
 
 @dataclass
 class Config:
@@ -27,11 +30,12 @@ class Config:
     )
 
     @classmethod
-    def from_json(cls, path: str | Path) -> "Config":
+    def from_json(cls, path: str | Path = CONFIG_PATH) -> "Config":
+        """Relative paths in the file are relative to src/, wherever the script is started."""
         raw = json.loads(Path(path).read_text())
         for key in ("data_path", "features_path", "output_dir"):
             if key in raw:
-                raw[key] = Path(raw[key])
+                raw[key] = (SRC / raw[key]).resolve()
         return cls(**raw)
 
     def to_dict(self) -> dict:

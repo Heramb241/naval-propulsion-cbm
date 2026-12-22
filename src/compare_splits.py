@@ -11,7 +11,7 @@ from load import load_clean
 from split import TARGETS, group_split, random_split, wear_state_ids, worn_split
 
 if __name__ == "__main__":
-    df = load_clean(Config.from_json("../config.json"))
+    df = load_clean(Config.from_json())
     features = [c for c in df.columns if c not in TARGETS]
     ids = wear_state_ids(df)
 
